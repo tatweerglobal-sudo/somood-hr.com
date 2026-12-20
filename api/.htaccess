@@ -1,0 +1,23 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Deny direct access to internal PHP modules and SQL files
+    RewriteRule ^(config(\.example)?|bootstrap|auth|jobs_service|upload_service|backup_service)\.php$ - [F,L]
+    RewriteRule \.sql$ - [F,L]
+
+    # Route all other requests to front controller index.php
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.php?route=$1 [QSA,L]
+</IfModule>
+
+<FilesMatch "(config\.php|config\.example\.php|schema\.sql|seed\.sql)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

@@ -1,0 +1,39 @@
+# SOMOOD Recruitment - Hostinger / Apache / LiteSpeed Configuration
+Options -Indexes
+
+# Protect sensitive files and hidden dotfiles
+<FilesMatch "(^\.|config\.php|config\.example\.php|schema\.sql|seed\.sql|README\.md|\.log|\.bak|\.env)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Security Headers
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+</IfModule>
+
+# Ensure proper MIME types for self-hosted assets
+<IfModule mod_mime.c>
+    AddType font/ttf .ttf
+    AddType image/webp .webp
+    AddType application/json .json
+</IfModule>
+
+# Route clean /api/* URLs through api/index.php
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^api/config\.php$ - [F,L]
+    RewriteRule ^api/bootstrap\.php$ - [F,L]
+    RewriteRule ^api/.*_service\.php$ - [F,L]
+    RewriteRule ^api/.*\.sql$ - [F,L]
+    RewriteRule ^scripts/ - [F,L]
+    RewriteRule ^storage/ - [F,L]
+</IfModule>

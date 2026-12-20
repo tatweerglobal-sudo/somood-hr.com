@@ -1,0 +1,33 @@
+# Disable script execution completely in user upload directory
+Options -Indexes -ExecCGI
+
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+
+# Allow only safe raster image extensions
+<IfModule mod_authz_core.c>
+    Require all denied
+    <FilesMatch "\.(?i:jpg|jpeg|png|webp)$">
+        Require all granted
+    </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order deny,allow
+    Deny from all
+    <FilesMatch "\.(?i:jpg|jpeg|png|webp)$">
+        Allow from all
+    </FilesMatch>
+</IfModule>
+
+# Prevent MIME sniffing and script execution via headers
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Content-Security-Policy "default-src 'none'; img-src 'self';"
+</IfModule>

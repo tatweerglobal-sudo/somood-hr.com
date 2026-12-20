@@ -1,0 +1,23 @@
+# Local secrets & environment configuration
+api/config.php
+.env
+.env.*
+*.local.php
+
+# Runtime uploads (keep .htaccess tracked)
+uploads/jobs/*
+!uploads/jobs/.htaccess
+!uploads/jobs/.gitkeep
+
+# Backups, logs, and temporary files
+storage/
+*.log
+*.bak
+*.sql.gz
+*.zip
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
