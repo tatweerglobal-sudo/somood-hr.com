@@ -211,3 +211,6 @@ body.home-page:not(.past-hero) .wa-float{display:none}
 nav details.nav-more{background:transparent;border:0;padding:0;margin:0;color:#fff;line-height:inherit}
 nav details.nav-more summary{display:flex;align-items:center;justify-content:space-between;gap:4px;color:#fff;outline-offset:5px}
 nav details.nav-more[open] summary{color:#eacc88}
+/* Original golden logo isolated from the poster; no image backdrop in navigation. */
+.brand img{display:block;width:70px;height:66px;object-fit:contain;background:transparent;border-radius:0;flex-shrink:0}
+@media(max-width:760px){.brand img{width:53px;height:50px}}
