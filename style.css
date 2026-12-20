@@ -263,3 +263,25 @@ nav details.nav-more[open] summary{color:#eacc88}
 .map-paused .route-tracer,.map-paused .market-pin::before{animation-play-state:paused}
 @media(max-width:600px){.market-pin.origin{width:16px;height:16px}.market-pin.origin .pin-dot{width:5px;height:5px}.map-motion-control{font-size:.65rem;bottom:6px;right:6px;padding:4px 6px}.market-route .route-base{stroke-width:1}.market-route .route-tracer{stroke-width:2}}
 @media(prefers-reduced-motion:reduce){.market-route .route-tracer,.market-pin::before{animation:none;display:none}.map-motion-control{display:none}}
+
+/* Compact international agents and cooperation section */
+.home-agents{background:linear-gradient(180deg,#f8f7f0,#fff)}
+.agents-invite{display:flex;justify-content:space-between;align-items:center;gap:24px;background:linear-gradient(110deg,#f5edda,#fff);border:1px solid #d9c59a;border-inline-start:5px solid #b99a52;border-radius:12px;padding:22px 26px;margin-bottom:28px}
+.agents-invite h3{margin:0 0 5px;color:#0c4935;font-size:1.4rem}
+.agents-invite p{margin:0;color:#516458;line-height:1.7}
+.agents-invite .btn{flex-shrink:0}
+.agents-prospect-title{font-size:1.35rem;color:#103f30;margin:0 0 7px}
+.agents-prospect-note{color:#57685e;font-size:.9rem;line-height:1.6;margin:0 0 22px}
+.agents-region{margin:0 0 23px}
+.agents-region h4{display:flex;align-items:center;gap:12px;margin:0 0 11px;font-size:1.12rem;color:#164c38}
+.agents-region h4::after{content:"";height:1px;background:#dfd2b8;flex:1}
+.agents-logo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.agents-logo-tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:5px;border:1px solid #e1e1d7;background:white;border-radius:11px;padding:12px 10px;min-width:0;box-shadow:0 3px 14px #0d493208;transition:transform .2s,border-color .2s,box-shadow .2s}
+.agents-logo-tile:hover,.agents-logo-tile:focus-visible{transform:translateY(-3px);border-color:#c09d54;box-shadow:0 8px 18px #0d493214}
+.agents-logo-tile .partner-logo-frame{height:84px;padding:5px 8px;margin-bottom:6px}
+.agents-logo-tile .partner-logo-frame img{max-height:65px;max-width:85%}
+.agents-logo-tile strong{font-size:1rem;color:#103f30;line-height:1.4}
+.agents-logo-tile>span{font-size:.79rem;color:#81632c}
+.agents-more{text-align:center;margin-top:24px}
+@media(max-width:760px){.agents-logo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.agents-invite{align-items:stretch;flex-direction:column;padding:18px;gap:15px}.agents-invite .btn{text-align:center}.agents-logo-tile .partner-logo-frame{height:70px}.agents-logo-tile .partner-logo-frame img{max-height:53px}.agents-logo-tile strong{font-size:.88rem}}
+@media(prefers-reduced-motion:reduce){.agents-logo-tile{transition:none}}
