@@ -239,3 +239,27 @@ nav details.nav-more[open] summary{color:#eacc88}
 @media(max-width:980px){.premium-jobs{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.job-photo-link{aspect-ratio:16/9}.premium-job-body h3{min-height:2.8rem}}
 @media(max-width:600px){.premium-jobs{gap:11px}.home-relaunch .home-jobs{padding-bottom:38px}.premium-job-body{padding:12px 10px;gap:7px}.job-photo-link{aspect-ratio:4/3}.job-demand{inset-inline-start:6px;inset-block-start:7px;padding:5px 6px;font-size:.62rem;gap:4px}.job-demand i{width:5px;height:5px}.premium-job-body h3{min-height:2.8rem;font-size:1.05rem;line-height:1.35}.premium-job-location{font-size:.76rem}.premium-job-sector{font-size:.7rem}.premium-job-actions{grid-template-columns:1fr;padding-top:9px;gap:5px}.premium-job-actions .btn,.premium-job-actions .premium-job-details{min-height:35px;font-size:.78rem;padding:7px 5px}.premium-job-actions .premium-job-details{border-color:transparent;background:#f5f7f2}}
 @media(prefers-reduced-motion:reduce){.premium-job,.premium-job img{transition:none}}
+
+/* Employment market connection map — animated connections, not flight paths. */
+.market-routes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:1}
+.market-routes path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.market-route .route-glow{stroke:#f3d283;stroke-width:5;opacity:.09}
+.market-route .route-base{stroke:#dbba70;stroke-width:1.4;opacity:.66}
+.market-route.target .route-glow{opacity:.035}
+.market-route.target .route-base{stroke:#f1e1b4;stroke-dasharray:4 6;opacity:.62}
+.market-route .route-tracer{stroke:#fff2ba;stroke-width:2.8;stroke-dasharray:5 95;stroke-dashoffset:100;filter:drop-shadow(0 0 4px #f8d584);animation:market-flow 5.8s linear infinite;animation-delay:var(--route-delay)}
+.market-route.target .route-tracer{stroke:#f7e7c6;stroke-width:2;stroke-dasharray:3 97;opacity:.85}
+@keyframes market-flow{0%{stroke-dashoffset:100;opacity:0}8%{opacity:1}86%{opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+.market-pin::before{content:"";position:absolute;inset:-2px;border:1.5px solid #f4d898;border-radius:50%;pointer-events:none;animation:market-pulse 3.7s ease-out infinite;animation-delay:.3s}
+.market-pin.target::before{animation-delay:1.4s;border-color:#fff4d8}
+.market-pin.origin{width:22px;height:22px;background:#f5d583;border:2px solid #fff7db;box-shadow:0 0 0 5px #e2bc6140,0 0 19px #e2bc6166;z-index:4}
+.market-pin.origin::before{animation-duration:2.4s;border-width:2px;border-color:#ffe8a7}
+.market-pin.origin .pin-dot{width:7px;height:7px;background:#113f2e}
+.market-pin.origin .pin-label{background:#f5d583;color:#092f24;font-weight:800}
+@keyframes market-pulse{0%{transform:scale(1);opacity:.8}75%,100%{transform:scale(2.8);opacity:0}}
+.map-motion-control{position:absolute;bottom:8px;right:9px;z-index:6;display:inline-flex;align-items:center;gap:7px;border:1px solid #e9cf8b70;color:#f4e3bb;background:#062d23e8;border-radius:5px;padding:5px 9px;font:inherit;font-size:.7rem;cursor:pointer;direction:inherit}
+[dir=rtl] .map-motion-control{direction:rtl}
+.map-motion-control:hover,.map-motion-control:focus-visible{background:#174c3a;border-color:#f5d583}
+.map-paused .route-tracer,.map-paused .market-pin::before{animation-play-state:paused}
+@media(max-width:600px){.market-pin.origin{width:16px;height:16px}.market-pin.origin .pin-dot{width:5px;height:5px}.map-motion-control{font-size:.65rem;bottom:6px;right:6px;padding:4px 6px}.market-route .route-base{stroke-width:1}.market-route .route-tracer{stroke-width:2}}
+@media(prefers-reduced-motion:reduce){.market-route .route-tracer,.market-pin::before{animation:none;display:none}.map-motion-control{display:none}}
