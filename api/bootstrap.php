@@ -14,9 +14,24 @@ function somood_config(): array
         return $config;
     }
 
-    $configPath = __DIR__ . '/config.php';
-    if (!is_file($configPath)) {
-        somood_json_error('Database configuration file is missing. Copy api/config.example.php to api/config.php.', 503, 'CONFIG_MISSING');
+    $envPath = getenv('SOMOOD_CONFIG_PATH');
+    $candidates = [];
+    if (is_string($envPath) && trim($envPath) !== '') {
+        $candidates[] = trim($envPath);
+    }
+    // Prefer external config file outside public_html so Git redeploys can never wipe credentials
+    $candidates[] = dirname(__DIR__, 2) . '/somood-jobs-config.php';
+    $candidates[] = __DIR__ . '/config.php';
+
+    $configPath = null;
+    foreach ($candidates as $cand) {
+        if (is_file($cand)) {
+            $configPath = $cand;
+            break;
+        }
+    }
+    if ($configPath === null) {
+        somood_json_error('Database configuration file is missing. Copy api/config.example.php to api/config.php (or ../somood-jobs-config.php).', 503, 'CONFIG_MISSING');
     }
 
     $loaded = require $configPath;
