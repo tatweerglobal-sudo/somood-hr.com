@@ -50,6 +50,9 @@ try {
     if ($method === 'GET' && preg_match('#^/jobs/([A-Za-z0-9_-]{1,120})$#', $route, $m)) {
         somood_handle_public_get_job($m[1]);
     }
+    if ($method === 'GET' && preg_match('#^/media/(job_[a-f0-9]{16,40}\.(?:jpg|jpeg|png|webp))$#i', $route, $m)) {
+        somood_handle_media($m[1]);
+    }
 
     // Auth endpoints
     if ($method === 'GET' && $route === '/auth/me') {

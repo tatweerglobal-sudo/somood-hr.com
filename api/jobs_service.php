@@ -360,23 +360,29 @@ function somood_validate_job_payload(array $data, bool $isCreate = true, ?int $e
 
 function somood_cleanup_unused_upload(?string $imageUrl, int $excludeId): void
 {
-    if ($imageUrl === null || strpos($imageUrl, 'uploads/jobs/') !== 0) {
+    if ($imageUrl === null) {
         return;
     }
+    $filename = null;
+    if (preg_match('#^(?:api/media|uploads/jobs)/(job_[a-f0-9]{16,40}\.(?:jpg|jpeg|png|webp))$#i', $imageUrl, $m)) {
+        $filename = $m[1];
+    }
+    if ($filename === null) {
+        return;
+    }
+
     $pdo = somood_db();
-    $stmt = $pdo->prepare('SELECT COUNT(*) FROM jobs WHERE image_url = :url AND id <> :id');
-    $stmt->execute([':url' => $imageUrl, ':id' => $excludeId]);
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM jobs WHERE (image_url = :url OR image_url LIKE :likeFn) AND id <> :id');
+    $stmt->execute([
+        ':url' => $imageUrl,
+        ':likeFn' => '%/' . $filename,
+        ':id' => $excludeId,
+    ]);
     if ((int)$stmt->fetchColumn() > 0) {
         return;
     }
 
-    $filename = basename($imageUrl);
-    if (!preg_match('/^job_[a-f0-9]{16,40}\.(jpg|jpeg|png|webp)$/i', $filename)) {
-        return;
-    }
-    $cfg = somood_config();
-    $dir = (string)($cfg['uploads']['dir'] ?? (dirname(__DIR__) . '/uploads/jobs'));
-    $fullPath = rtrim($dir, '/\\') . DIRECTORY_SEPARATOR . $filename;
+    $fullPath = somood_uploads_dir() . DIRECTORY_SEPARATOR . $filename;
     if (is_file($fullPath)) {
         @unlink($fullPath);
     }
@@ -453,16 +459,69 @@ function somood_handle_public_meta(): never
 {
     somood_auto_expire_jobs();
     $pdo = somood_db();
-    $count = (int)$pdo->query("SELECT COUNT(*) FROM jobs WHERE status = 'published' AND (expires_at IS NULL OR expires_at >= CURDATE())")->fetchColumn();
+    $rows = $pdo->query(
+        "SELECT title_ar, title_en, sector_id, market_index, employment_type, aliases_json
+         FROM jobs
+         WHERE status = 'published' AND (expires_at IS NULL OR expires_at >= CURDATE())"
+    )->fetchAll();
+
+    $marketCounts = array_fill(0, 8, 0);
+    $sectorCounts = array_fill(0, 15, 0);
+    $titlesAr = [];
+    $titlesEn = [];
+
+    foreach ($rows as $r) {
+        $sec = (int)$r['sector_id'];
+        if (isset($sectorCounts[$sec])) {
+            $sectorCounts[$sec]++;
+        }
+        $type = (string)$r['employment_type'];
+        $mi = $r['market_index'] !== null ? (int)$r['market_index'] : null;
+        for ($i = 0; $i < 8; $i++) {
+            if ($i === 0) {
+                if ($type === 'local' || $type === 'both' || $mi === 0) {
+                    $marketCounts[$i]++;
+                }
+            } elseif ($mi === $i || $type === 'both') {
+                $marketCounts[$i]++;
+            }
+        }
+        $titlesAr[(string)$r['title_ar']] = true;
+        $titlesEn[(string)$r['title_en']] = true;
+        foreach (somood_decode_aliases($r['aliases_json'] ?? null) as $al) {
+            if (preg_match('/[\x{0600}-\x{06ff}]/u', $al)) {
+                $titlesAr[$al] = true;
+            } else {
+                $titlesEn[$al] = true;
+            }
+        }
+    }
 
     somood_json([
         'ok' => true,
-        'publishedCount' => $count,
+        'publishedCount' => count($rows),
+        'marketCounts' => $marketCounts,
+        'sectorCounts' => $sectorCounts,
+        'searchTitles' => [
+            'ar' => array_slice(array_keys($titlesAr), 0, 200),
+            'en' => array_slice(array_keys($titlesEn), 0, 200),
+        ],
         'sectors' => somood_sectors(),
         'markets' => somood_markets(),
         'currencies' => somood_currencies(),
         'whatsappNumbers' => somood_whatsapp_numbers(),
+        'zipSupported' => class_exists('ZipArchive'),
     ]);
+}
+
+function somood_parse_pagination(array $query, int $defaultLimit = 12, int $maxLimit = 100): array
+{
+    $page = isset($query['page']) && ctype_digit((string)$query['page']) ? max(1, (int)$query['page']) : 1;
+    $limit = isset($query['limit']) && ctype_digit((string)$query['limit'])
+        ? max(1, min($maxLimit, (int)$query['limit']))
+        : $defaultLimit;
+    $offset = ($page - 1) * $limit;
+    return [$page, $limit, $offset];
 }
 
 function somood_handle_public_list_jobs(): never
@@ -470,14 +529,20 @@ function somood_handle_public_list_jobs(): never
     somood_auto_expire_jobs();
     $pdo = somood_db();
     [$whereSql, $params] = somood_build_filter_sql($_GET, false);
+    [$page, $limit, $offset] = somood_parse_pagination($_GET, 12, 100);
 
-    $limit = isset($_GET['limit']) && ctype_digit((string)$_GET['limit'])
-        ? max(1, min(200, (int)$_GET['limit']))
-        : 200;
+    $countStmt = $pdo->prepare("SELECT COUNT(*) FROM jobs {$whereSql}");
+    $countStmt->execute($params);
+    $total = (int)$countStmt->fetchColumn();
+    $totalPages = max(1, (int)ceil($total / $limit));
+    if ($page > $totalPages) {
+        $page = $totalPages;
+        $offset = ($page - 1) * $limit;
+    }
 
     $sql = "SELECT * FROM jobs {$whereSql}
             ORDER BY is_featured DESC, featured_order ASC, is_urgent DESC, COALESCE(published_at, DATE(created_at)) DESC, id DESC
-            LIMIT {$limit}";
+            LIMIT {$limit} OFFSET {$offset}";
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
     $rows = $stmt->fetchAll();
@@ -486,8 +551,14 @@ function somood_handle_public_list_jobs(): never
 
     somood_json([
         'ok' => true,
-        'total' => count($jobs),
+        'total' => $total,
         'jobs' => $jobs,
+        'pagination' => [
+            'page' => $page,
+            'limit' => $limit,
+            'total' => $total,
+            'totalPages' => $totalPages,
+        ],
     ]);
 }
 
@@ -564,11 +635,21 @@ function somood_handle_admin_list_jobs(): never
     $pdo = somood_db();
 
     [$whereSql, $params] = somood_build_filter_sql($_GET, true);
+    [$page, $limit, $offset] = somood_parse_pagination($_GET, 20, 100);
+
+    $countStmt = $pdo->prepare("SELECT COUNT(*) FROM jobs {$whereSql}");
+    $countStmt->execute($params);
+    $total = (int)$countStmt->fetchColumn();
+    $totalPages = max(1, (int)ceil($total / $limit));
+    if ($page > $totalPages) {
+        $page = $totalPages;
+        $offset = ($page - 1) * $limit;
+    }
 
     $stmt = $pdo->prepare(
         "SELECT * FROM jobs {$whereSql}
          ORDER BY updated_at DESC, id DESC
-         LIMIT 500"
+         LIMIT {$limit} OFFSET {$offset}"
     );
     $stmt->execute($params);
     $rows = $stmt->fetchAll();
@@ -577,8 +658,14 @@ function somood_handle_admin_list_jobs(): never
 
     somood_json([
         'ok' => true,
-        'total' => count($jobs),
+        'total' => $total,
         'jobs' => $jobs,
+        'pagination' => [
+            'page' => $page,
+            'limit' => $limit,
+            'total' => $total,
+            'totalPages' => $totalPages,
+        ],
     ]);
 }
 

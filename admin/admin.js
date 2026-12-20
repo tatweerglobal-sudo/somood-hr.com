@@ -45,6 +45,7 @@
     jobs: [],
     auditLogs: [],
     filters: { q: '', status: '', type: '', sector: '', m: '', urgent: '', featured: '' },
+    pagination: { page: 1, limit: 15, total: 0, totalPages: 1 },
     editingJob: null,
     uploading: false,
     saving: false,
@@ -62,7 +63,7 @@
     if (!url) return '';
     const u = String(url).trim();
     if (/^(javascript|data|vbscript|file):/i.test(u)) return '';
-    if (/^(assets|uploads\/jobs)\/[A-Za-z0-9._/-]+$/.test(u) && !u.includes('..')) return '../' + u;
+    if (/^(assets|uploads\/jobs|api\/media)\/[A-Za-z0-9._/-]+$/.test(u) && !u.includes('..')) return '../' + u;
     if (/^https?:\/\//i.test(u)) return u;
     return '';
   }
@@ -213,6 +214,8 @@
       Object.entries(state.filters).forEach(([k, v]) => {
         if (v !== '' && v !== null && v !== undefined) params.set(k, v);
       });
+      params.set('page', String(state.pagination.page || 1));
+      params.set('limit', String(state.pagination.limit || 15));
       const qs = params.toString();
       const [statsRes, jobsRes] = await Promise.all([
         api('/admin/stats'),
@@ -220,6 +223,7 @@
       ]);
       state.stats = statsRes.stats || state.stats;
       state.jobs = jobsRes.jobs || [];
+      if (jobsRes.pagination) state.pagination = jobsRes.pagination;
     } catch (err) {
       toast(err.message, 'error');
     } finally {
@@ -273,6 +277,7 @@
     state.sidebarOpen = false;
     if (presetFilters) {
       state.filters = Object.assign({ q: '', status: '', type: '', sector: '', m: '', urgent: '', featured: '' }, presetFilters);
+      state.pagination.page = 1;
     }
     if (view === 'editor' && !state.editingJob) {
       state.editingJob = emptyJobDraft();
@@ -663,11 +668,12 @@
 
   function renderJobsList() {
     const f = state.filters;
+    const pg = state.pagination || { page: 1, limit: 15, total: state.jobs.length, totalPages: 1 };
     return `
       ${renderStatsCards()}
       <div class="jm-card">
         <div class="jm-card-head">
-          <h2>${T('إدارة الوظائف', 'Manage jobs')} (${state.jobs.length})</h2>
+          <h2>${T('إدارة الوظائف', 'Manage jobs')} (${pg.total})</h2>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button type="button" class="jm-btn jm-btn-gold jm-btn-sm" data-nav="new">＋ ${T('إضافة وظيفة', 'Add job')}</button>
           </div>
@@ -713,6 +719,12 @@
             <tbody>${renderJobsTableRows(state.jobs)}</tbody>
           </table>
         </div>
+        ${pg.totalPages > 1 ? `
+        <div class="jm-pagination">
+          <button type="button" class="jm-btn jm-btn-outline jm-btn-sm" data-page="${pg.page - 1}" ${pg.page <= 1 ? 'disabled' : ''}>${T('السابق', 'Previous')}</button>
+          <span>${T(`صفحة ${pg.page} من ${pg.totalPages} — الإجمالي ${pg.total} وظيفة`, `Page ${pg.page} of ${pg.totalPages} — ${pg.total} total`)}</span>
+          <button type="button" class="jm-btn jm-btn-outline jm-btn-sm" data-page="${pg.page + 1}" ${pg.page >= pg.totalPages ? 'disabled' : ''}>${T('التالي', 'Next')}</button>
+        </div>` : ''}
       </div>`;
   }
 
@@ -1012,10 +1024,13 @@
     return `
       <div class="jm-grid-2">
         <div class="jm-card">
-          <div class="jm-card-head"><h3>${T('تصدير نسخة احتياطية', 'Export backup')}</h3></div>
+          <div class="jm-card-head"><h3>${T('تصدير نسخة احتياطية شاملة', 'Export full backup')}</h3></div>
           <div class="jm-card-body">
-            <p style="margin:0 0 18px;color:var(--jm-muted)">${T('حمّل ملف JSON يحتوي على جميع الوظائف الحالية (المنشورة، المسودات، المغلقة، المؤرشفة) للاحتفاظ بنسخة آمنة.', 'Download a JSON file containing all current jobs (published, drafts, closed and archived).')}</p>
-            <button type="button" class="jm-btn jm-btn-emerald" id="jm-export-btn">⬇ ${T('تحميل نسخة احتياطية الآن', 'Download JSON backup')}</button>
+            <p style="margin:0 0 18px;color:var(--jm-muted)">${T('حمّل أرشيف ZIP يحتوي على جميع بيانات الوظائف (jobs.json) وجميع الصور المرفوعة معًا، لضمان استعادة كاملة.', 'Download a ZIP archive containing both all job records (jobs.json) and all uploaded images for a complete restore.')}</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="jm-btn jm-btn-emerald" id="jm-export-zip-btn">⬇ ${T('تحميل نسخة كاملة (ZIP + الصور)', 'Download full backup (ZIP + images)')}</button>
+              <button type="button" class="jm-btn jm-btn-outline jm-btn-sm" id="jm-export-json-btn">${T('JSON فقط (بيانات الوظائف)', 'JSON only (records)')}</button>
+            </div>
           </div>
         </div>
         <div class="jm-card">
@@ -1023,8 +1038,8 @@
           <div class="jm-card-body">
             <form id="jm-restore-form">
               <div class="jm-field" style="margin-bottom:12px">
-                <label for="jm-restore-file">${T('اختر ملف JSON للنسخة الاحتياطية', 'Select backup JSON file')}</label>
-                <input class="jm-input" id="jm-restore-file" type="file" accept=".json,application/json" required>
+                <label for="jm-restore-file">${T('اختر ملف ZIP (كامل مع الصور) أو JSON', 'Select backup ZIP (with images) or JSON file')}</label>
+                <input class="jm-input" id="jm-restore-file" type="file" accept=".zip,.json,application/zip,application/json" required>
               </div>
               <div class="jm-field" style="margin-bottom:16px">
                 <label for="jm-restore-mode">${T('طريقة الاستعادة', 'Restore mode')}</label>
@@ -1033,7 +1048,7 @@
                   <option value="replace">${T('استبدال كامل للوظائف الحالية', 'Replace all existing jobs')}</option>
                 </select>
               </div>
-              <button type="submit" class="jm-btn jm-btn-gold">⇪ ${T('استعادة البيانات', 'Restore jobs')}</button>
+              <button type="submit" class="jm-btn jm-btn-gold">⇪ ${T('استعادة البيانات والصور', 'Restore jobs & images')}</button>
             </form>
           </div>
         </div>
@@ -1248,6 +1263,7 @@
           sector: String(fd.get('sector') || ''),
           m: String(fd.get('m') || ''),
         });
+        state.pagination.page = 1;
         refreshData();
       });
     }
@@ -1256,9 +1272,21 @@
     if (resetBtn) {
       resetBtn.addEventListener('click', () => {
         state.filters = { q: '', status: '', type: '', sector: '', m: '', urgent: '', featured: '' };
+        state.pagination.page = 1;
         refreshData();
       });
     }
+
+    root.querySelectorAll('[data-page]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextPage = Number(btn.dataset.page);
+        if (nextPage >= 1 && nextPage <= (state.pagination.totalPages || 1)) {
+          state.pagination.page = nextPage;
+          refreshData();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+    });
 
     // Row actions
     root.querySelectorAll('[data-action]').forEach((btn) => {
@@ -1390,61 +1418,58 @@
       });
     }
 
-    // Backup & Restore
-    const exportBtn = root.querySelector('#jm-export-btn');
-    if (exportBtn) {
-      exportBtn.addEventListener('click', async () => {
-        try {
-          const res = await fetch(API_BASE + '/admin/backup', { credentials: 'same-origin' });
-          if (!res.ok) throw new Error(T('تعذر تحميل النسخة الاحتياطية.', 'Failed to export backup.'));
-          const blob = await res.blob();
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'somood-jobs-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          URL.revokeObjectURL(url);
-          toast(T('تم تحميل النسخة الاحتياطية.', 'Backup downloaded.'), 'success');
-        } catch (err) {
-          toast(err.message, 'error');
-        }
-      });
+    // Backup & Restore (Full ZIP with images or JSON)
+    async function downloadBackup(format) {
+      try {
+        const res = await fetch(API_BASE + '/admin/backup?format=' + format, { credentials: 'same-origin' });
+        if (!res.ok) throw new Error(T('تعذر تحميل النسخة الاحتياطية.', 'Failed to export backup.'));
+        const ct = res.headers.get('content-type') || '';
+        const ext = ct.includes('zip') ? 'zip' : 'json';
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `somood-jobs-backup-${new Date().toISOString().slice(0, 10)}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        toast(ext === 'zip'
+          ? T('تم تحميل النسخة الكاملة (ZIP + الصور).', 'Full backup (ZIP + images) downloaded.')
+          : T('تم تحميل النسخة الاحتياطية (JSON).', 'JSON backup downloaded.'), 'success');
+      } catch (err) {
+        toast(err.message, 'error');
+      }
     }
+    root.querySelector('#jm-export-zip-btn')?.addEventListener('click', () => downloadBackup('zip'));
+    root.querySelector('#jm-export-json-btn')?.addEventListener('click', () => downloadBackup('json'));
 
     const restoreForm = root.querySelector('#jm-restore-form');
     if (restoreForm) {
-      restoreForm.addEventListener('submit', async (e) => {
+      restoreForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const file = root.querySelector('#jm-restore-file')?.files?.[0];
         const mode = root.querySelector('#jm-restore-mode')?.value || 'merge';
         if (!file) return;
-        try {
-          const text = await file.text();
-          const parsed = JSON.parse(text);
-          const jobs = Array.isArray(parsed) ? parsed : parsed.jobs;
-          if (!Array.isArray(jobs) || !jobs.length) {
-            throw new Error(T('ملف JSON غير صالح أو فارغ.', 'Invalid or empty backup JSON file.'));
-          }
-          showConfirm({
-            title: T('تأكيد استعادة النسخة الاحتياطية', 'Confirm restore'),
-            message: mode === 'replace'
-              ? T(`سيتم حذف جميع الوظائف الحالية واستبدالها بـ ${jobs.length} وظيفة من الملف. هل تريد المتابعة؟`, `This will replace ALL current jobs with ${jobs.length} job(s) from the file. Continue?`)
-              : T(`سيتم دمج وتحديث ${jobs.length} وظيفة من الملف مع الوظائف الحالية. هل تريد المتابعة؟`, `Merge and update ${jobs.length} job(s) from backup?`),
-            confirmLabel: T('تأكيد الاستعادة', 'Restore now'),
-            danger: mode === 'replace',
-            onConfirm: async () => {
-              try {
-                const res = await api('/admin/restore', { method: 'POST', body: { mode, jobs } });
-                toast(res.message || T('تمت الاستعادة بنجاح', 'Restored successfully'), 'success');
-                await refreshData();
-              } catch (err) { toast(err.message, 'error'); }
-            },
-          });
-        } catch (err) {
-          toast(err.message, 'error');
-        }
+        const isZip = file.name.toLowerCase().endsWith('.zip');
+        showConfirm({
+          title: T('تأكيد استعادة النسخة الاحتياطية', 'Confirm restore'),
+          message: mode === 'replace'
+            ? T(`سيتم حذف جميع الوظائف الحالية واستبدالها ببيانات الملف (${file.name}). هل تريد المتابعة؟`, `This will replace ALL current jobs with data from ${file.name}. Continue?`)
+            : T(`سيتم دمج وتحديث الوظائف${isZip ? ' والصور' : ''} من الملف (${file.name}). هل تريد المتابعة؟`, `Merge and update jobs${isZip ? ' and images' : ''} from ${file.name}?`),
+          confirmLabel: T('تأكيد الاستعادة', 'Restore now'),
+          danger: mode === 'replace',
+          onConfirm: async () => {
+            try {
+              const fd = new FormData();
+              fd.append('backup', file);
+              fd.append('mode', mode);
+              const res = await api('/admin/restore', { method: 'POST', body: fd });
+              toast(res.message || T('تمت الاستعادة بنجاح', 'Restored successfully'), 'success');
+              await refreshData();
+            } catch (err) { toast(err.message, 'error'); }
+          },
+        });
       });
     }
 

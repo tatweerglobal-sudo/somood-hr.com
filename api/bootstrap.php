@@ -7,6 +7,26 @@ declare(strict_types=1);
 
 define('SOMOOD_API_INIT', true);
 
+function somood_detect_env(): string
+{
+    $envVar = getenv('SOMOOD_ENV');
+    if (is_string($envVar)) {
+        $v = strtolower(trim($envVar));
+        if (in_array($v, ['production', 'staging', 'development'], true)) {
+            return $v;
+        }
+    }
+    $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? ''));
+    $host = preg_replace('/:\d+$/', '', $host) ?? '';
+    if ($host === 'staging.somood-hr.com' || strpos($host, 'staging.') === 0) {
+        return 'staging';
+    }
+    if ($host === 'somood-hr.com' || $host === 'www.somood-hr.com') {
+        return 'production';
+    }
+    return 'default';
+}
+
 function somood_config(): array
 {
     static $config = null;
@@ -15,12 +35,23 @@ function somood_config(): array
     }
 
     $envPath = getenv('SOMOOD_CONFIG_PATH');
+    $detectedEnv = somood_detect_env();
+    $parentRoot = dirname(__DIR__, 2);
+
     $candidates = [];
     if (is_string($envPath) && trim($envPath) !== '') {
         $candidates[] = trim($envPath);
     }
-    // Prefer external config file outside public_html so Git redeploys can never wipe credentials
-    $candidates[] = dirname(__DIR__, 2) . '/somood-jobs-config.php';
+    // Explicit environment-isolated configs outside deployment folders
+    if ($detectedEnv === 'staging') {
+        $candidates[] = $parentRoot . '/somood-config/staging.php';
+        $candidates[] = dirname($parentRoot) . '/somood-config/staging.php';
+    } elseif ($detectedEnv === 'production') {
+        $candidates[] = $parentRoot . '/somood-config/production.php';
+        $candidates[] = dirname($parentRoot) . '/somood-config/production.php';
+    }
+    // Generic fallback paths (only when explicit env file isn't present)
+    $candidates[] = $parentRoot . '/somood-jobs-config.php';
     $candidates[] = __DIR__ . '/config.php';
 
     $configPath = null;
@@ -31,7 +62,7 @@ function somood_config(): array
         }
     }
     if ($configPath === null) {
-        somood_json_error('Database configuration file is missing. Copy api/config.example.php to api/config.php (or ../somood-jobs-config.php).', 503, 'CONFIG_MISSING');
+        somood_json_error('Database configuration file is missing. Place your environment config in somood-config/' . ($detectedEnv === 'default' ? 'production' : $detectedEnv) . '.php or set SOMOOD_CONFIG_PATH.', 503, 'CONFIG_MISSING');
     }
 
     $loaded = require $configPath;
@@ -41,6 +72,23 @@ function somood_config(): array
 
     $config = $loaded;
     return $config;
+}
+
+function somood_uploads_dir(): string
+{
+    $cfg = somood_config();
+    $dir = (string)($cfg['uploads']['dir'] ?? '');
+    if ($dir !== '') {
+        return rtrim($dir, '/\\');
+    }
+    return dirname(__DIR__) . '/uploads/jobs';
+}
+
+function somood_uploads_prefix(): string
+{
+    $cfg = somood_config();
+    $prefix = (string)($cfg['uploads']['public_prefix'] ?? 'api/media/');
+    return rtrim($prefix, '/') . '/';
 }
 
 function somood_is_https(): bool
@@ -315,8 +363,8 @@ function somood_validate_image_url(?string $url): ?string
     if (preg_match('/^\s*(javascript|data|vbscript|file):/i', $url)) {
         return null;
     }
-    // Allow relative safe paths under assets/ or uploads/jobs/
-    if (preg_match('#^(assets|uploads/jobs)/[A-Za-z0-9._/-]+$#', $url) && strpos($url, '..') === false) {
+    // Allow relative safe paths under assets/, uploads/jobs/, or api/media/
+    if (preg_match('#^(assets|uploads/jobs|api/media)/[A-Za-z0-9._/-]+$#', $url) && strpos($url, '..') === false) {
         return $url;
     }
     // Allow explicit https/http URLs

@@ -152,3 +152,6 @@ INSERT IGNORE INTO `jobs` (
     '2026-12-20',
     '["جبس بورد","جيس بورد","جبس","فني جبس بورد","فني جبس","جبسوم بورد","gypsum board","drywall","plasterboard"]'
 );
+
+-- Record one-time seed migration (if schema_migrations table exists)
+INSERT IGNORE INTO `schema_migrations` (`migration_name`) VALUES ('002_seed_initial_13_jobs');

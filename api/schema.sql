@@ -119,3 +119,12 @@ CREATE TABLE IF NOT EXISTS `audit_logs` (
     KEY `idx_audit_created` (`created_at`),
     CONSTRAINT `fk_audit_admin` FOREIGN KEY (`admin_user_id`) REFERENCES `admin_users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 5. Migration history (ensures one-time seeds never resurrect deleted jobs)
+CREATE TABLE IF NOT EXISTS `schema_migrations` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `migration_name` VARCHAR(120) NOT NULL,
+    `applied_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_migration_name` (`migration_name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

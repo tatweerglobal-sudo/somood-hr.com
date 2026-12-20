@@ -405,6 +405,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .jm-toggle-chip:hover{filter:brightness(.97)}
 
 .jm-row-actions{display:flex;align-items:center;gap:5px;flex-wrap:nowrap}
+.jm-pagination{
+  padding:13px 18px;
+  border-top:1px solid var(--jm-line);
+  background:#fbfcf9;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  font-size:13px;color:var(--jm-muted);font-weight:600;
+}
 
 /* Editor Form */
 .jm-form-section{
