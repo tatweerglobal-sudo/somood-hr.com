@@ -285,3 +285,96 @@ nav details.nav-more[open] summary{color:#eacc88}
 .agents-more{text-align:center;margin-top:24px}
 @media(max-width:760px){.agents-logo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.agents-invite{align-items:stretch;flex-direction:column;padding:18px;gap:15px}.agents-invite .btn{text-align:center}.agents-logo-tile .partner-logo-frame{height:70px}.agents-logo-tile .partner-logo-frame img{max-height:53px}.agents-logo-tile strong{font-size:.88rem}}
 @media(prefers-reduced-motion:reduce){.agents-logo-tile{transition:none}}
+
+/* Independent SOMOOD business-development area */
+.biz-page{background:#fff;--biz-emerald:#073b2b;--biz-gold:#d8b66c;--biz-ivory:#f8f5ec}
+.biz-page .biz-section{padding:clamp(40px,5.2vw,80px) 0;scroll-margin-top:92px}
+.biz-page .biz-section .section-head{margin-bottom:28px}
+.biz-page .biz-section .section-head h2{color:#0a412f;font-size:clamp(1.8rem,3.2vw,2.6rem)}
+.biz-page .biz-section .section-head p{margin-top:9px;max-width:720px}
+.biz-page .biz-ivory{background:var(--biz-ivory)}
+.biz-page .biz-dark{background:linear-gradient(115deg,#042d22,#0b4936);color:white}
+.biz-page .biz-dark .section-head h2,.biz-page .biz-dark h2{color:#fff}
+.biz-page .biz-dark p{color:#d8e6de}
+.biz-hero-shell{background:radial-gradient(ellipse at 15% 80%,#155740 0%,#092f23 46%,#03251b 100%);color:white;overflow:hidden}
+.biz-hero{display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1.12fr);align-items:center;gap:38px;padding-block:52px 56px;min-height:490px}
+.biz-hero-copy{min-width:0;animation:biz-fade .45s ease;position:relative;z-index:1}
+.biz-hero-kicker{display:block;font-size:.88rem;color:#e5c480;letter-spacing:.02em;margin-bottom:18px;font-weight:700}
+.biz-hero h1{font-size:clamp(2rem,3.7vw,3.8rem);font-weight:800;line-height:1.25;letter-spacing:-.035em;margin:0 0 20px}
+.biz-hero h1 span{display:block;color:#e7c57d}
+.biz-hero p{font-size:clamp(.98rem,1.45vw,1.15rem);line-height:1.8;color:#e3ede7;margin:0 0 24px}
+.biz-hero-visual{min-width:0;position:relative;padding:7px;border:1px solid #d3ad6260;border-radius:20px;background:#e0c4810a;box-shadow:0 22px 45px #001b1380;animation:biz-fade .55s ease}
+.biz-hero-visual img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;display:block;border-radius:13px}
+.biz-hero-visual::after{content:"";position:absolute;inset:7px;border-radius:13px;box-shadow:inset 0 0 0 1px #fff2;pointer-events:none}
+@keyframes biz-fade{from{opacity:.35;transform:translateY(8px)}to{opacity:1;transform:none}}
+.biz-actions{display:flex;align-items:center;flex-wrap:wrap;gap:11px}
+.biz-actions .btn{font-size:.9rem;padding:11px 16px;min-height:43px}
+.biz-hero .biz-outline{background:transparent;border:1px solid #d6b76e;color:#f6e8c6}
+.biz-hero .biz-outline:hover{background:#ffffff15}
+.biz-slide-controls{display:flex;align-items:center;gap:8px;margin-top:23px;direction:ltr;width:max-content}
+.biz-slide-controls button{width:33px;height:33px;border:1px solid #e8d7a15a;border-radius:50%;background:#ffffff0b;color:#f5e7be;font-size:18px;display:grid;place-items:center}
+.biz-slide-controls button:hover{background:#ffffff20}
+.biz-slide-controls .biz-dot{width:10px;height:10px;border:1px solid #e2bf76;border-radius:50%;padding:0}
+.biz-slide-controls .biz-dot.active{background:#e2bf76;box-shadow:0 0 0 3px #e2bf7630}
+.biz-service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.biz-service-card{background:white;border:1px solid #e3ded1;box-shadow:0 8px 25px #17513d0b;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .2s,border-color .2s}
+.biz-service-card:hover{border-color:#bd9b54;box-shadow:0 11px 35px #17513d17}
+.biz-service-image{display:block;overflow:hidden;background:#0c4634}
+.biz-service-image img{width:100%;height:auto;aspect-ratio:16/7.6;object-fit:cover;display:block;transition:transform .35s}
+.biz-service-card:hover img{transform:scale(1.025)}
+.biz-service-content{padding:23px 24px;border-top:3px solid #d4b16c;display:flex;flex:1;flex-direction:column;gap:9px}
+.biz-service-content h3{font-size:clamp(1.35rem,2.2vw,1.75rem);color:#093d2b}
+.biz-service-content .biz-service-short{font-weight:700;color:#856326;font-size:1rem}
+.biz-service-content>p{font-size:.93rem;line-height:1.75}
+.biz-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;padding:0;list-style:none;margin:12px 0 18px}
+.biz-list li{position:relative;padding-inline-start:18px;line-height:1.6;font-size:.88rem;color:#304f42}
+.biz-list li::before{content:"✓";position:absolute;inset-inline-start:0;color:#9d7937;font-weight:800}
+.biz-service-content .biz-actions{margin-top:auto;border-top:1px solid #ebe8df;padding-top:15px}
+.biz-why-grid,.biz-solutions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.biz-why-grid article,.biz-solutions article{padding:23px;border:1px solid #e4ded0;background:#fff;border-radius:12px;border-top:3px solid #c6a560;display:flex;flex-direction:column;gap:10px}
+.biz-why-grid h3,.biz-solutions h3{color:#164a37;font-size:1.2rem}
+.biz-solutions p,.biz-why-grid p{font-size:.94rem;line-height:1.7}
+.biz-solutions .btn{margin-top:auto;align-self:flex-start;font-size:.86rem;padding:8px 13px}
+.biz-process{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:13px}
+.biz-process article{position:relative;border:1px solid #d6b76e38;border-radius:10px;padding:19px 13px;background:#ffffff08}
+.biz-step{display:grid;place-items:center;margin-bottom:14px;width:31px;height:31px;background:#d6b76e;color:#0b3a2b;border-radius:50%;font-weight:800}
+.biz-process article:not(:last-child)::after{content:"";height:1px;background:#d9b86a90;position:absolute;top:34px;inset-inline-start:calc(100% + 1px);width:13px}
+.biz-process h3{font-size:1.03rem;line-height:1.5;color:#fbefd2;margin-bottom:7px}
+.biz-process p{font-size:.85rem;line-height:1.6}
+.biz-industry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.biz-industry-grid a{display:flex;align-items:center;gap:14px;padding:15px 17px;background:#fbfaf5;border:1px solid #e1dfd2;border-radius:9px;transition:background .2s,border-color .2s}
+.biz-industry-grid a:hover{background:#f4ecd8;border-color:#c3a561}
+.biz-industry-grid span{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;background:#0f503c;color:#ebd294;border-radius:8px;font-size:22px;line-height:1}
+.biz-industry-grid strong{font-size:1rem;color:#113e2e}
+.biz-assessment{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:32px;align-items:start;border:1px solid #dfd9c6;background:#fff;border-radius:14px;padding:26px}
+.biz-assessment h3{color:#0b4935;font-size:1.35rem;margin-bottom:10px}
+.biz-assessment p{line-height:1.8}
+.biz-assessment .biz-small{font-size:.84rem;margin-top:12px;color:#65796d}
+.biz-assessment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:17px}
+.biz-assessment-grid label{display:flex;flex-direction:column;gap:5px;font-size:.9rem;font-weight:700;color:#183d30}
+.biz-assessment select,.biz-form select{width:100%;min-width:0}
+.biz-result{padding:15px;margin-top:14px;background:#f1f6ed;border-radius:9px;border:1px solid #b7cbb4;color:#0b4834}
+.biz-result p{font-size:.88rem;margin:6px 0 12px}
+.biz-result .btn{font-size:.85rem;margin-top:9px}
+.biz-consult-banner{display:flex;align-items:center;justify-content:space-between;gap:25px}
+.biz-consult-banner h2{font-size:clamp(1.5rem,3vw,2.3rem);margin-bottom:10px}
+.biz-consult-banner .biz-actions{flex-shrink:0}
+.biz-faq{display:grid;gap:11px;max-width:900px}
+.biz-faq details{padding:15px 19px;border:1px solid #dddccf;border-radius:9px;background:#fff}
+.biz-faq summary{font-weight:700;color:#124735;cursor:pointer}
+.biz-faq p{margin-top:11px;font-size:.95rem}
+.biz-bottom-cta{text-align:center;max-width:800px;margin:auto}
+.biz-bottom-cta p{margin:12px 0 22px}
+.biz-detail-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px;align-items:center}
+.biz-detail-layout>img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:13px;box-shadow:0 12px 26px #0a3f2520}
+.biz-detail-layout h2{color:#103f2e;margin-bottom:12px;font-size:clamp(1.6rem,2.8vw,2.2rem)}
+.biz-detail-layout p{margin-bottom:10px}
+.biz-top-gap{margin-top:20px}
+.biz-article-body{padding:26px;background:#f8f7f0;border:1px solid #e0d9c4;border-radius:12px;max-width:850px}
+.biz-article-body li{margin-bottom:12px}
+.biz-form{max-width:920px;margin:auto;padding:25px;background:#fff;border:1px solid #ded8c7;border-radius:13px;box-shadow:0 9px 30px #0e462c0a}
+@media(min-width:1051px){.nav nav{gap:clamp(7px,.8vw,13px)}.nav nav>a{white-space:nowrap}}
+@media(max-width:980px){.biz-hero{gap:25px;min-height:420px}.biz-service-content{padding:19px}.biz-process{grid-template-columns:repeat(3,minmax(0,1fr))}.biz-process article::after{display:none}.biz-consult-banner{align-items:flex-start;flex-direction:column}.biz-why-grid,.biz-solutions{gap:12px}}
+@media(max-width:760px){.biz-page .biz-section{padding-block:34px}.biz-hero{grid-template-columns:1fr;gap:20px;padding-block:30px 28px;min-height:0}.biz-hero h1{font-size:clamp(2rem,7.5vw,2.8rem)}.biz-hero-kicker{margin-bottom:12px}.biz-hero p{margin-bottom:18px}.biz-hero-visual img{aspect-ratio:16/9}.biz-slide-controls{margin-top:18px}.biz-service-grid,.biz-detail-layout,.biz-assessment{grid-template-columns:1fr;gap:18px}.biz-why-grid,.biz-solutions{grid-template-columns:1fr}.biz-service-content{padding:18px}.biz-service-image img{aspect-ratio:16/9}.biz-industry-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.biz-industry-grid a{padding:11px 9px;gap:8px}.biz-industry-grid strong{font-size:.82rem}.biz-industry-grid span{width:30px;height:30px;flex-basis:30px;font-size:16px}.biz-assessment{padding:18px}.biz-process{grid-template-columns:repeat(2,minmax(0,1fr))}.biz-process article{padding:15px 11px}.biz-form{padding:14px}.biz-actions .btn{padding:10px 12px;font-size:.84rem}}
+@media(max-width:420px){.biz-service-content .biz-list{grid-template-columns:1fr;gap:6px}.biz-assessment-grid{grid-template-columns:1fr}.biz-hero .biz-actions .btn{flex:1;min-width:0}.biz-slide-controls button{width:31px;height:31px}}
+@media(prefers-reduced-motion:reduce){.biz-hero-copy,.biz-hero-visual{animation:none}.biz-service-card,.biz-service-image img,.biz-industry-grid a{transition:none}}
