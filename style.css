@@ -62,3 +62,23 @@ body,.english{font-family:Tajawal,Arial,sans-serif;font-weight:500}h1,h2,h3{font
 .sector-cta .btn{flex-shrink:0}
 @media(max-width:980px){.sector-catalog,.role-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sector-feature{gap:24px}}
 @media(max-width:640px){.sector-catalog,.role-grid,.sector-feature{grid-template-columns:1fr}.sector-copy{padding:18px}.sector-cta{align-items:flex-start;flex-direction:column}.sector-feature figure{grid-row:1}.sector-actions .btn{flex:1;min-width:135px;text-align:center}}
+
+/* Cooperation prospects: transparent, editorial company directory */
+.partner-intro{padding:17px 20px;border-inline-start:4px solid #b99041;background:#fffaf0;border-radius:8px;margin:0 0 26px;color:#344a40;font-size:1rem;line-height:1.75}
+.partner-region{margin:0 0 28px}
+.partner-region>h3{font-size:1.35rem;color:#104735;margin:0 0 13px;display:flex;align-items:center;gap:12px}
+.partner-region>h3:after{content:"";height:1px;background:#d9cbab;flex:1}
+.partner-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.partner-tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:18px 19px;background:#fff;border:1px solid #e0dfd0;border-radius:10px;text-decoration:none!important;min-width:0;box-shadow:0 4px 15px #103e2e08;transition:transform .2s,border-color .2s}
+.partner-tile:hover{transform:translateY(-3px);border-color:#bf9d52}
+.partner-country{font-size:.78rem;color:#806224;font-weight:700}
+.partner-tile strong{font-size:1.11rem;line-height:1.45;color:#07382b}
+.partner-en{font-size:.78rem;line-height:1.5;color:#6f756e;overflow-wrap:anywhere}
+.partner-industry{font-size:.88rem;color:#536359;margin-bottom:9px}
+.partner-url{margin-top:auto;font-size:.82rem;color:#10684e;font-weight:700;border-top:1px solid #ece9df;width:100%;padding-top:9px}
+.partner-actions{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 24px;border:1px solid #d9cbab;background:#f9f5eb;border-radius:12px}
+.partner-actions h3{color:#07382b;margin:0 0 5px}
+.partner-actions p{margin:0}
+.partner-actions .btn{flex-shrink:0}
+@media(max-width:980px){.partner-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.partner-grid{gap:9px}.partner-tile{padding:13px 12px}.partner-tile strong{font-size:1rem}.partner-actions{align-items:stretch;flex-direction:column}.partner-actions .btn{width:100%}}
