@@ -31,3 +31,34 @@ body,.english{font-family:Tajawal,Arial,sans-serif;font-weight:500}h1,h2,h3{font
 .reels-help{font-size:14px;color:#c7d7ca;margin-top:22px;text-align:center}
 @media(max-width:900px){.reels-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.reels-section{padding:44px 0}.reels-intro{flex-direction:column;align-items:flex-start;gap:16px}.reels-grid{grid-template-columns:1fr;gap:18px}.reel-card{max-width:400px;width:100%;margin:auto}.reels-intro p{font-size:16px}.reel-info{padding:15px}}
+
+/* Industry editorial cards and sector recruitment pages */
+.sector-catalog,.role-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.sector-card{display:flex;flex-direction:column;overflow:hidden;text-decoration:none!important;color:inherit;transition:transform .2s ease,box-shadow .2s ease}
+.sector-card:hover{transform:translateY(-4px);box-shadow:0 14px 40px #052c2022}
+.sector-image{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#123e32}
+.sector-copy{padding:21px 23px;display:flex;flex-direction:column;flex:1;gap:9px}
+.sector-copy h3{font-size:1.38rem;margin:0;color:#07382b}
+.sector-copy p{font-size:.97rem;line-height:1.8;margin:0 0 7px}
+.sector-kicker{display:flex;align-items:center;gap:9px;color:#856020;font-size:.86rem;font-weight:700}
+.sector-kicker span:first-child,.role-mark{display:inline-grid;place-items:center;background:#f4ead3;color:#735217;border-radius:10px;width:37px;height:37px;font-size:1.3rem}
+.sector-more{display:flex;justify-content:space-between;align-items:center;margin-top:auto;border-top:1px solid #dcd9ca;padding-top:12px;color:#07533d;font-weight:700;font-size:.95rem}
+.sector-feature{display:grid;grid-template-columns:1fr 1fr;gap:45px;align-items:center}
+.sector-feature h2{margin:.5em 0;font-size:clamp(1.7rem,3vw,2.55rem);line-height:1.4}
+.sector-feature p{font-size:1.1rem;line-height:1.9}
+.sector-feature figure{margin:0}
+.feature-photo{border-radius:18px;box-shadow:0 16px 42px #052c2025}
+.sector-feature figcaption{font-size:.8rem;margin-top:8px;color:#657065}
+.sector-label{font-weight:700;color:#856020}
+.sector-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.role-card{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:23px;border-top:3px solid #c7a052}
+.role-card h3{margin:0;color:#07382b;font-size:1.22rem}
+.role-card p{margin:0 0 8px;line-height:1.8}
+.role-card .btn{margin-top:auto;white-space:normal;text-align:center}
+.skill-card{border-top:0}
+.sector-cta{background:#083c2e;color:#fff9e8;padding:clamp(23px,4vw,48px);border-radius:18px;display:flex;align-items:center;justify-content:space-between;gap:25px}
+.sector-cta h2{color:#fff9e8;margin-bottom:10px}
+.sector-cta p{color:#f0e7d4;margin:0;max-width:700px}
+.sector-cta .btn{flex-shrink:0}
+@media(max-width:980px){.sector-catalog,.role-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sector-feature{gap:24px}}
+@media(max-width:640px){.sector-catalog,.role-grid,.sector-feature{grid-template-columns:1fr}.sector-copy{padding:18px}.sector-cta{align-items:flex-start;flex-direction:column}.sector-feature figure{grid-row:1}.sector-actions .btn{flex:1;min-width:135px;text-align:center}}
